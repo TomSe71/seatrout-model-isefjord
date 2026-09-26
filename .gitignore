@@ -1,0 +1,22 @@
+# --- Confidential / large data: never commit ---
+data/**
+!data/**/
+!data/**/.gitkeep
+!data/README.md
+
+# Extra safety against stray data files elsewhere
+*.csv
+*.xlsx
+*.parquet
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

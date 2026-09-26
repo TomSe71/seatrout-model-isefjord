@@ -1,0 +1,14 @@
+name: isefjord
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pandas
+  - numpy
+  - scipy
+  - geopandas
+  - matplotlib
+  - statsmodels
+  - scikit-learn
+  - jupyterlab
+  - nbstripout
