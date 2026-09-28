@@ -13,11 +13,15 @@ Docs: https://opendatadocs.dmi.govcloud.dk/
 """
 
 import time
+from pathlib import Path
 from datetime import datetime, timezone
 from math import radians, sin, cos, sqrt, atan2
 
 import requests
 import pandas as pd
+
+CURRENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CURRENT_DIR.parents[1]
 
 # climateData gives quality-checked, pre-aggregated values (hour/day/month/
 # year resolution) instead of raw 10-min metObs readings - a much smaller,
@@ -157,7 +161,7 @@ def fetch_all_parameters(station_id, parameter_ids, start, end, cache_dir="."):
     import os
     frames = []
     for param in parameter_ids:
-        cache_path = os.path.join(cache_dir, f"dmi_{station_id}_{param}.parquet")
+        cache_path = os.path.join(cache_dir, f"{PROJECT_ROOT}/data/raw/weather/dmi_{station_id}_{param}.parquet")
         if os.path.exists(cache_path):
             print(f"Loading cached {param} from {cache_path}")
             df = pd.read_parquet(cache_path)

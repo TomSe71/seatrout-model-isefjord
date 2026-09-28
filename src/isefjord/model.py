@@ -1,5 +1,6 @@
 import geopandas as gpd
 from datetime import datetime, timezone
+from pathlib import Path
 
 from split_equal_area import split_isefjord
 from cell import make_cells
@@ -8,16 +9,19 @@ from assign_substrate import substrate_from_polygons_layered
 from assign_seagrass import seagrass_from_categorical_raster
 from fetch_isefjord_weather import find_closest_station, fetch_all_parameters
 
+CURRENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CURRENT_DIR.parents[1]
 
 
 
-cells = make_cells(split_isefjord("data/raw/zones/isefjord_boundary.geojson")) # create the cells
 
-seagrass_from_categorical_raster(cells, "data/raw/zones/DENMARK_SAV_2018_DHI.tif") # populate cells with vegetation data
+cells = make_cells(split_isefjord(f"{PROJECT_ROOT}/data/raw/zones/isefjord_boundary.geojson")) # create the cells
+
+seagrass_from_categorical_raster(cells, f"{PROJECT_ROOT}/data/raw/zones/DENMARK_SAV_2018_DHI.tif") # populate cells with vegetation data
 
 substrate_from_polygons_layered(cells,
-                                layers=[(gpd.read_file("data/raw/zones/seabed_substrate_1m.shp"), "folk_5cl_t"),
-                                        (gpd.read_file("data/raw/zones/seabed_substrate_250k.shp"), "folk_5cl_t")],
+                                layers=[(gpd.read_file(f"{PROJECT_ROOT}/data/raw/zones/seabed_substrate_1m.shp"), "folk_5cl_t"),
+                                        (gpd.read_file(f"{PROJECT_ROOT}/data/raw/zones/seabed_substrate_250k.shp"), "folk_5cl_t")],
                                 ) # populate cells with substrate data
 
 # check cell.py for available attributes spatial cell attributes
@@ -56,5 +60,5 @@ For plotting/visualizing Isefjord cells.
 Function plot_cells() is adaptive to take in optional parameters in addition to cell geometry,
 i.e. raw Fangstjournalen coordinate points, seabed substrate, and eelgrass coverage
 """
-points = load_points("data/raw/fangstjournalen/Data for Tom and Yoshua.xlsx", lat_col="Latitude", lon_col="Longitude")
-plot_cells(cells, points=points, show_substrate=True, save_path="data/processed/isefjord.png")
+points = load_points(f"{PROJECT_ROOT}/data/raw/fangstjournalen/Data for Tom and Yoshua.xlsx", lat_col="Latitude", lon_col="Longitude")
+plot_cells(cells, points=points, show_substrate=True, save_path=f"{PROJECT_ROOT}/data/processed/isefjord.png")

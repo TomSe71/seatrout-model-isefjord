@@ -16,6 +16,9 @@ import geopandas as gpd
 from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.ops import split as shapely_split
 
+CURRENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = CURRENT_DIR.parents[1]
+
 # UTM zone 32N (EPSG:25832) is a good metric CRS for Denmark; fine for
 # area comparisons over a small area like a fjord.
 PROJECTED_CRS = "EPSG:25832"
@@ -142,8 +145,8 @@ def _report(label, geom, src_crs):
 # --------------------------------------------------------------------------
 
 def split_isefjord(
-    input_path="data/raw/zones/isefjord_boundary.geojson",
-    out_dir="data/processed",
+    input_path=f"{PROJECT_ROOT}/data/raw/zones/isefjord_boundary.geojson",
+    out_dir=f"{PROJECT_ROOT}/data/processed",
     src_crs="EPSG:4326",
     projected_crs=PROJECTED_CRS,
 ):
