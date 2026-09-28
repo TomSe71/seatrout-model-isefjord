@@ -142,8 +142,8 @@ def _report(label, geom, src_crs):
 # --------------------------------------------------------------------------
 
 def split_isefjord(
-    input_path="data/raw/isefjord_boundary.geojson",
-    out_dir="data/raw",
+    input_path="data/raw/zones/isefjord_boundary.geojson",
+    out_dir="data/processed",
     src_crs="EPSG:4326",
     projected_crs=PROJECTED_CRS,
 ):
