@@ -29,8 +29,8 @@ PROJECT_ROOT = CURRENT_DIR.parents[1]
 BASE_URL = "https://opendataapi.dmi.dk/v2/climateData/collections"
 
 # Roughly the center of Isefjord
-ISEFJORD_LAT = 55.75
-ISEFJORD_LON = 11.85
+ISEFJORD_LAT = 55.71
+ISEFJORD_LON = 11.72
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
