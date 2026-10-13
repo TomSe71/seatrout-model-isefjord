@@ -1,0 +1,72 @@
+"""
+Spatial-only sea trout model. Run from src/isefjord/:   python quick_spatial.py
+
+1. build the 6 zones + vegetation + substrate (same calls as model.py)
+2. load + clean the Fangstjournalen trips (load_trips.py)
+3. trip table: zone + zone covariates per trip (features.py)
+4. fit on ALL trips: null vs spatial vs zone, coefficients, single-variable ranking
+5. 70/30 split (by day): fit on 70 %, AUC on the 30 % test trips
+6. save AGGREGATED results only to results/tables
+"""
+from pathlib import Path
+
+import geopandas as gpd
+import pandas as pd
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import GroupShuffleSplit
+
+from split_equal_area import split_isefjord
+from cell import make_cells
+from assign_substrate import substrate_from_polygons_layered
+from assign_seagrass import seagrass_from_categorical_raster
+from load_trips import load_trips
+from features import build_trip_table
+from regression import MODELS, SPATIAL, standardize, fit_all, predict, \
+    compare_models, coef_table, rank_spatial_single, check_collinearity
+
+ROOT = Path(__file__).resolve().parents[2]
+RAW = ROOT / "data/raw"
+OUT = ROOT / "results/tables"
+OUT.mkdir(parents=True, exist_ok=True)
+DROP_FLAGGED = False  # True = sensitivity run without Table-1-flagged trips
+
+# 1. zones
+cells = make_cells(split_isefjord(str(RAW / "zones/isefjord_boundary.geojson")))
+seagrass_from_categorical_raster(cells, str(RAW / "zones/DENMARK_SAV_2018_DHI.tif"))
+substrate_from_polygons_layered(cells, layers=[
+    (gpd.read_file(RAW / "zones/seabed_substrate_1m.shp"), "folk_5cl_t"),
+    (gpd.read_file(RAW / "zones/seabed_substrate_250k.shp"), "folk_5cl_t")])
+
+# 2.-3. trips
+trips = load_trips(RAW / "fangstjournalen/Data for Tom and Yoshua.xlsx",
+                   drop_flagged=DROP_FLAGGED)
+df = build_trip_table(trips, cells)
+check_collinearity(df, SPATIAL)
+
+# 4. all trips
+df_std, _ = standardize(df, df, SPATIAL)
+fits = fit_all(df_std)
+comp = compare_models(fits)
+coefs = coef_table(fits["M1_spatial"])
+ranking = rank_spatial_single(df, fits["M0_null"])
+print("\n=== Null vs spatial models (all trips) ===\n", comp.round(3).to_string())
+print("\n=== Spatial model M1: effect sizes ===\n", coefs.round(3).to_string())
+print("\n=== Single spatial variables, ranked by AIC ===\n", ranking.round(3).to_string())
+
+# 5. 70/30 split by day -> does the spatial model predict a catch better than the null model?
+tr_idx, te_idx = next(GroupShuffleSplit(n_splits=1, test_size=0.3, random_state=42)
+                      .split(df, groups=df["date"]))
+train, test = standardize(df.iloc[tr_idx], df.iloc[te_idx], SPATIAL)
+fits_tr = fit_all(train)
+perf = pd.DataFrame([{
+    "model": name,
+    "n_train": len(train), "n_test": len(test),
+    "AUC_test": roc_auc_score(test["caught"], predict(fits_tr[name], test)["p_catch"]),
+} for name in MODELS])
+print("\n=== Test set (30 %): AUC of P(>=1 sea trout) ===\n", perf.round(3).to_string())
+
+# 6. aggregated results only (data stays confidential)
+comp.to_csv(OUT / "spatial_model_comparison.csv", index=False)
+coefs.to_csv(OUT / "spatial_coefficients.csv")
+ranking.to_csv(OUT / "spatial_single_ranking.csv", index=False)
+perf.to_csv(OUT / "spatial_test_auc.csv", index=False)
