@@ -15,7 +15,7 @@ from zones import assign_trips_to_zones
 from zone_covariates import zone_covariate_table
 
 TZ = "Europe/Copenhagen"
-REQUIRED = ["trip_id", "start_utc", "duration_h", "lat", "lon", "n_seatrout"]
+REQUIRED = ["start_utc", "duration_h", "lat", "lon", "n_seatrout"]
 
 
 def build_trip_table(trips: pd.DataFrame, cells: list[Cell]) -> pd.DataFrame:
