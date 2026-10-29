@@ -49,11 +49,19 @@ MAX_NUMBER_CAUGHT = 10              # flag "Number caught" > this
 MAX_FISHING_HOURS = 8               # flag "Hours of fishing" > this
 HOURS_VS_WINDOW_TOLERANCE_H = 0.25  # flag if fishing hours exceed (end - start) by more than this (0 = strict)
 
-# Only rows with this species are kept (compared case-insensitively).
+# Only catches of this species are kept (compared case-insensitively).
 SPECIES_KEEP = "Havørred"
 # Zero-catch trips have no species, so the species filter normally deletes them as well.
 # Set to True to keep trips marked as zero-catch (useful if you need fishing effort / CPUE).
+# This also controls trips where ONLY other species were caught: with True they are kept as
+# zero-catch trips (one row per trip, catch fields below emptied); with False they are deleted.
 KEEP_ZERO_CATCH_TRIPS = True
+# Catch-level fields that are emptied when a trip with only other species is converted to a
+# zero-catch trip (columns that do not exist in the file are ignored).
+ZERO_CATCH_CLEAR_COLUMNS = [
+    "species", "n_caught", "catch_bait", "length", "weight", "n_undersize", "n_harvested",
+    "secret_catch", "capture_time", "catch_lat", "catch_lon", "photo_link",
+]
 
 # Columns to delete (short names, see COLUMN_SPEC). Remove "trip_id" from this list if you
 # want to keep it (useful for grouping rows back into trips, since data is one row per catch).
@@ -112,7 +120,7 @@ COLUMN_SPEC: list[tuple[str, list[str]]] = [
 ]
 
 # Needed for the checks below; a clear error is raised if any is not found.
-REQUIRED = ["trip_date", "location_name", "lat", "lon", "capture_time",
+REQUIRED = ["trip_id", "trip_date", "location_name", "lat", "lon", "capture_time",
             "start_time", "end_time", "fishing_hours", "n_caught",
             "zero_catch_trip", "species", "trip_bait", "catch_bait", "catch_lat", "catch_lon",
             "reported_time"]
@@ -314,7 +322,9 @@ def preprocess_fangstjournalen(
     ---------------------
     1. Zero-catch check (on ALL rows, before anything is deleted): 'zero_catch_trip' marked
        but 'n_caught' filled, or not marked but 'n_caught' empty -> flag_zero_catch_inconsistent.
-    2. Keep only SPECIES_KEEP (Havørred); everything else is deleted.
+    2. Keep only SPECIES_KEEP (Havørred); other species are deleted. Trips where ONLY other
+       species were caught are not deleted but converted to a zero-catch trip (one row per trip;
+       species, n_caught, catch_bait and the other fields in ZERO_CATCH_CLEAR_COLUMNS emptied).
     3. Catch coordinates (catch_lat / catch_lon) overwrite lat / lon where present.
     3b. Trips with no coordinates at all (no trip, no catch coordinates) get the coordinates of
        their detailed location name if it is listed in LOCATION_COORDS (coords_from_location).
@@ -385,13 +395,35 @@ def preprocess_fangstjournalen(
 
     # ---- 2. species filter ------------------------------------------------------------
     sp = df["species"].map(_norm_species)
-    keep = sp == _norm_species(SPECIES_KEEP)
+    is_target = sp == _norm_species(SPECIES_KEEP)
+    is_other = (sp != "") & ~is_target
+
+    # trips where only other species were caught -> keep ONE row per trip as a zero-catch trip
+    trip_key = (df["trip_id"].astype("string").str.strip()
+                .where(~_is_empty(df["trip_id"]), "row_" + df["source_row"].astype(str)))
+    trip_has_target = is_target.groupby(trip_key).transform("any")
+    trip_only_other = is_other & ~trip_has_target & KEEP_ZERO_CATCH_TRIPS
+    convert = pd.Series(False, index=df.index)
+    convert.loc[trip_only_other] = ~trip_key[trip_only_other].duplicated()
+    df["converted_to_zero_catch"] = convert
+
+    keep = is_target | convert
     if KEEP_ZERO_CATCH_TRIPS:
         keep = keep | zc_marked
     species_removed = df.loc[~keep, "species"].fillna("(empty)").astype(str).value_counts()
     species_removed.index.name = "species"
-    df, rem = _split_off(df, keep, np.where(sp == "", "no species reported", "other species"))
+    removal_reason_species = np.where(
+        sp == "", "no species reported",
+        np.where(trip_only_other, "other species (trip kept as zero-catch)", "other species"))
+    df, rem = _split_off(df, keep, removal_reason_species)
     removed_parts.append(rem)
+
+    # empty the catch fields of the converted trips (before the coordinates step below)
+    conv = df["converted_to_zero_catch"]
+    for c in ZERO_CATCH_CLEAR_COLUMNS:
+        if c in df.columns:
+            df[c] = df[c].mask(conv)
+    df["zero_catch_trip"] = df["zero_catch_trip"].astype(object).where(~conv, "x")
 
     # ---- 3. catch coordinates override trip coordinates ---------------------------------
     has_clat, has_clon = df["catch_lat"].notna(), df["catch_lon"].notna()
@@ -519,6 +551,7 @@ def preprocess_fangstjournalen(
          ("Zero-catch check (all rows): marked but n_caught filled", zc_marked_but_caught),
          ("Zero-catch check (all rows): not marked but n_caught empty", zc_unmarked_no_catch),
          (f"Rows removed: species is not {SPECIES_KEEP}", n_species_removed),
+         ("Trips converted to zero-catch (only other species caught)", int(df["converted_to_zero_catch"].sum())),
          ("Rows removed: missing coordinates", int((area_removed["removal_reason"] == "missing coordinates").sum())),
          ("Rows removed: outside Isefjord area", int((area_removed["removal_reason"] == "outside Isefjord area").sum())),
          ("Rows removed: reported before trip date", int((area_removed["removal_reason"] == "reported before trip date").sum())),
