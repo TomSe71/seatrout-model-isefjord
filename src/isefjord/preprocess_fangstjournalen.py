@@ -38,8 +38,47 @@ LON_MIN, LON_MAX = 11.60, 12.00
 #   2. the location-name-vs-coordinates check (flag_location_mismatch).
 # Additions that are not listed here are skipped and reported at the end.
 LOCATION_COORDS: dict[str, tuple[float, float]] = {
-    # "Skansehage": (55.000000, 11.000000),
-    # "Trekanten":  (55.000000, 11.000000),
+    # --- Matched to a named place (good confidence) ---
+    "Sandskredet":               (55.813323, 11.721216),  # Kongsøre Sandskredet
+    "Lommestenen":               (55.851755, 11.714088),
+    "Kyndbyværket":              (55.812648, 11.879275),
+    "Løserup Strand":            (55.790975, 11.735086),
+    "Orø Camping":               (55.786929, 11.793900),  # Orø Strandcamping
+    "Skansehage":                (55.952785, 11.786008),
+    "Skansehage Strand":         (55.952785, 11.786008),
+    "Nakkehage Strand":          (55.904750, 11.741959),
+    "Nakke Hage":                (55.904750, 11.741959),
+    "Nordhammer Bådelaug":       (55.756245, 11.850166),
+    "Hammer Bakke":              (55.757114, 11.865226),  # street centroid
+    "Hammergården Strand":       (55.754528, 11.858495),
+    "Grønlandshuse":             (55.834339, 11.725402),  # bus stop on Grønlandsvej
+    "Tingstedet":                (55.817136, 11.728983),  # Tingstedet Langdysse
+    "Alholm":                    (55.915648, 11.894160),
+    "Sømer Skov":                (55.793305, 11.874013),
+
+    # --- Approximate (anchored to a nearby feature, so treat as +/- ~1 km) ---
+    "Stokkebjerg Strand":        (55.848763, 11.709825),  # Stokkebjerg Skov, on the shore
+    "Kongsøre Skov Nord":        (55.817112, 11.721677),  # Kongsøre Skov centroid, "Nord" not resolved
+    "Kyndbyværkets Oplagsplads": (55.812648, 11.879275),  # using the plant itself
+    "Kyndby Vig":                (55.806111, 11.883591),  # Kyndbyværket Strand, on the bay
+    "Kulhuse Veststrand":        (55.934028, 11.906684),  # Kulhuse Strand, not the exact west beach
+    "Orø Sydende":               (55.756287, 11.801445),  # Orø Bådelaug, south end of Orø
+    "Unnerud Huse":              (55.860175, 11.685566),  # Unnerud locality centroid
+    "Næsset Øst":                (55.775000, 11.725000),  # rough: east shore of Næsset peninsula
+    "Næsset Vest":               (55.775000, 11.705000),  # rough: west shore of Næsset peninsula
+
+    # --- Couldn't place reliably (no matching place found near Isefjord) ---
+    # "Skoven Strand":           (..., ...),
+    # "Bavnehøj Strand":         (..., ...),  # search only returned a site on Falster
+    # "Store Karlsminde Strand": (..., ...),  # search only returned sites in Germany/Funen
+    # "Vejleby Strand":          (..., ...),
+    # "Strandhuse":              (..., ...),
+    # "Klintebakke":             (..., ...),  # the only match was on the Kattegat coast, not Isefjord
+    # "Kyndby Bakker":           (..., ...),
+    # "Næsby Strand":            (..., ...),  # only match was near Slagelse
+    # "Graudebjerg Strand":      (..., ...),
+    # "Djursnæs":                (..., ...),
+    # "Rishøj Strand":           (..., ...),
 }
 LOCATION_MAX_DIST_KM = 2.0          # flag if reported coordinates are further away than this
 
