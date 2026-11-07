@@ -1,0 +1,8 @@
+Step 1 Cleanup the repo
+- Moved: src/isefjord/quick_spatial.py is now scripts/quick_spatial.py. src/isefjord/model.py is now scripts/prepare_data.py, renamed because it prepares data (cells, weather, plot) rather than modelling.
+- Imports: every flat import between modules is now in package form, e.g. from cell import Cell became from isefjord.cell import Cell. That covers 8 modules in src and both scripts.
+- Root paths: both scripts now find the repo root with Path(__file__).resolve().parents[1], so data/ and results/ resolve correctly from scripts/. The run instructions in quick_spatial.py now say python scripts/quick_spatial.py, run from the repo root.
+- Added pyproject.toml: a minimal file that lets isefjord be installed from src/.
+- README: setup now includes pip install -e ., the old model.py line is gone, and both scripts are listed under scripts/.
+
+Step 2 Build the Weather Model
