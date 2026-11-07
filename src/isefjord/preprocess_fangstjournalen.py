@@ -105,7 +105,7 @@ ZERO_CATCH_CLEAR_COLUMNS = [
 # Columns to delete (short names, see COLUMN_SPEC). Remove "trip_id" from this list if you
 # want to keep it (useful for grouping rows back into trips, since data is one row per catch).
 DROP_COLUMNS = [
-    "user_id", "trip_id", "location_name", "location_id", "platform",
+    "user_id", "location_name", "location_id", "platform",
     "n_harvested", "secret_catch", "capture_time", "photo_link",
     "weather_category", "wind_dir_user", "zero_catch_trip", "target_species",
     "trip_bait", "live_trip", "n_undersize", "catch_lat", "catch_lon", "weight",
