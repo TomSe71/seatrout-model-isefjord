@@ -2,7 +2,8 @@
 Spatial-only sea trout model. Run from the repo root:   python scripts/quick_spatial.py
 
 1. build the 6 zones + vegetation + substrate (same calls as scripts/prepare_data.py)
-2. load + clean the Fangstjournalen trips (load_trips.py)
+2. load the Fangstjournalen trips cleaned by Yoshua's preprocess_fangstjournalen.py
+   (+ trip_input_adapter.py), one row per trip (clean_trips.py)
 3. trip table: zone + zone covariates per trip (features.py)
 4. fit on ALL trips: null vs spatial vs zone, coefficients, single-variable ranking
 5. 70/30 split (by day): fit on 70 %, AUC on the 30 % test trips
@@ -19,16 +20,16 @@ from isefjord.split_equal_area import split_isefjord
 from isefjord.cell import make_cells
 from isefjord.assign_substrate import substrate_from_polygons_layered
 from isefjord.assign_seagrass import seagrass_from_categorical_raster
-from isefjord.load_trips import load_trips
+from isefjord.clean_trips import load_clean_trips
 from isefjord.features import build_trip_table
 from isefjord.regression import MODELS, SPATIAL, standardize, fit_all, predict, \
-    compare_models, coef_table, rank_spatial_single, check_collinearity
+    compare_models, coef_table, rank_single, check_collinearity
 
 ROOT = Path(__file__).resolve().parents[1]  # scripts/ -> repo root
 RAW = ROOT / "data/raw"
 OUT = ROOT / "results/tables"
 OUT.mkdir(parents=True, exist_ok=True)
-DROP_FLAGGED = False  # True = sensitivity run without Table-1-flagged trips
+DROP_FLAGGED = False  # True = sensitivity run without trips flagged by the cleanup (flag_any)
 
 # 1. zones
 cells = make_cells(split_isefjord(str(RAW / "zones/isefjord_boundary.geojson")))
@@ -38,8 +39,8 @@ substrate_from_polygons_layered(cells, layers=[
     (gpd.read_file(RAW / "zones/seabed_substrate_250k.shp"), "folk_5cl_t")])
 
 # 2.-3. trips
-trips = load_trips(RAW / "fangstjournalen/Data for Tom and Yoshua.xlsx",
-                   drop_flagged=DROP_FLAGGED)
+trips = load_clean_trips(RAW / "fangstjournalen/Data for Tom and Yoshua.xlsx",
+                         drop_flagged=DROP_FLAGGED)
 df = build_trip_table(trips, cells)
 check_collinearity(df, SPATIAL)
 
@@ -48,7 +49,7 @@ df_std, _ = standardize(df, df, SPATIAL)
 fits = fit_all(df_std)
 comp = compare_models(fits)
 coefs = coef_table(fits["M1_spatial"])
-ranking = rank_spatial_single(df, fits["M0_null"])
+ranking = rank_single(df, fits["M0_null"])
 print("\n=== Null vs spatial models (all trips) ===\n", comp.round(3).to_string())
 print("\n=== Spatial model M1: effect sizes ===\n", coefs.round(3).to_string())
 print("\n=== Single spatial variables, ranked by AIC ===\n", ranking.round(3).to_string())
