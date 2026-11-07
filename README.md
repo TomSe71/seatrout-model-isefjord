@@ -30,17 +30,29 @@ of Fangstjournalen catch reports can predict good fishing weeks.
     data/          local data only, NOT tracked by Git (see data/README.md)
     src/isefjord/  analysis code
       zones.py              zone definitions, assigning trips to zones
-      catches.py            harmonising entries to catch per trip, effort, outliers
-      weekly_covariates.py  weekly environmental variables
+      catches.py            (empty placeholder)
+      weekly_covariates.py  (empty placeholder)
       zone_covariates.py    eelgrass and substrate per zone
-      features.py           merging into one week x zone table, angler density
-      validation.py         model evaluation
+      preprocess_fangstjournalen.py, trip_input_adapter.py   Yoshua's data cleanup
+      clean_trips.py        Yoshua's cleanup output -> one row per trip for the models
+      weather_covariates.py DMI hourly weather averaged over each trip, season terms
+      coast.py              coast direction per trip -> onshore/offshore wind
+      regression.py         negative-binomial models (see docs/regression_explained.md)
+      features.py           one row per trip: zone + zone habitat variables
+      validation.py         (empty placeholder)
     notebooks/     exploratory notebooks (numbered, e.g. 01_explore_catches.ipynb)
     scripts/       scripts that run the pipeline end to end (run from the repo root)
       prepare_data.py       build zones/cells, fetch DMI weather, plot cells
       quick_spatial.py      spatial-only model: fit, 70/30 test, save aggregated tables
+      quick_weather.py      weather-only model (DMI temp + wind): same steps, weather_*.csv
+      quick_weather_season.py  season + temp anomaly + onshore wind, weather_season_*.csv
+      final_model.py        FINAL model M3: season + temp anomaly + sparse vegetation, final_*.csv
     results/       aggregated figures and tables only
     docs/          project description, meeting notes, references
+      modules_explained.md     pipeline overview + clean_trips / weather / coast functions
+      regression_explained.md  the statistical model, model sets, season terms
+      results_evaluation.md    evaluation of all model runs incl. the final model
+      progress/                work log per day
 
 ## Setup
 

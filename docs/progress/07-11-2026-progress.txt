@@ -5,4 +5,62 @@ Step 1 Cleanup the repo
 - Added pyproject.toml: a minimal file that lets isefjord be installed from src/.
 - README: setup now includes pip install -e ., the old model.py line is gone, and both scripts are listed under scripts/.
 
-Step 2 Build the Weather Model
+Step 2 Weather model (M2) - scripts/quick_weather.py
+- New src/isefjord/weather_covariates.py: DMI hourly weather (Holbæk 06156, cached parquet) averaged over each trip's hours: temp_mean, wind_speed_mean, wind direction as wind_ns / wind_ew (circular mean; calm hours = no direction).
+- regression.py: WEATHER_MODELS (M0_null vs M2_weather), fit_all takes a model set, rank_spatial_single renamed rank_single (old name still works), check_collinearity(by_zone=False) for trip-level variables.
+- New docs/regression_explained.md: the model and every function in regression.py.
+
+Step 3 Switch to Yoshua's data cleanup (his files NOT changed)
+- New src/isefjord/clean_trips.py: load_clean_trips() runs preprocess_fangstjournalen() + to_trip_table_input(), then merges catch rows into trips (sum of sea trout per trip_id), places trips without start/end time in 06-20 local on their trip date, removes trips outside 0.25-10 h. Option drop_flagged uses flag_any.
+- quick_spatial.py and quick_weather.py now use load_clean_trips instead of load_trips.py (load_trips.py is no longer used, kept for reference).
+- Result: 2622 raw rows -> 2336 cleaned catch rows -> 2166 trips -> 2120 after duration filter -> 2064 in the zones (2063 with weather). 40 % of trips with >= 1 sea trout.
+- Checked: the adapter warning "193 rows share date/start/end" is only catch rows of the same trip; after merging no duplicate trips remain.
+- Cleaned Excel from Yoshua's script is written to data/processed/fangstjournalen_cleaned.xlsx (not committed).
+
+Step 4 Results M1 + M2 (details: docs/results_evaluation.md)
+- Zone as category clearly better than null (dAIC -37.8), but the M1 pair veg_total_pct + sub_hard_pct is not (dAIC -0.7). Best single zone variables: veg_sparse_pct and sub_sand_pct (both negative).
+- Raw weather (M2) explains nothing (dAIC +5.3).
+
+Step 5 Weather model with season and onshore wind (M2s, M2b) - scripts/quick_weather_season.py
+- Season as 2 yearly harmonics (season_sin1/cos1/sin2/cos2) -> curve with spring and autumn peak.
+- temp_anom = temperature minus the normal for that time of year (2-harmonic fit to 10 years of hourly data).
+- New src/isefjord/coast.py: seaward direction per trip location (centroid of fjord water within 2 km) -> onshore_ms = wind component blowing from the water onto the angler's shore.
+- regression.py: WEATHER_SEASON_MODELS, lr_test() for nested models.
+- Results: season alone dAIC -60.9, test AUC 0.54 -> 0.61. Beyond season: temp_anom significant (warmer than usual = fewer fish), wind speed and onshore wind not.
+- Explanations added to docs/regression_explained.md: how the season terms work (why sine AND cosine) and why temperature only shows an effect together with season.
+
+Step 6 Final model M3 - scripts/final_model.py
+- M3_final = season (4 terms) + temp_anom + veg_sparse_pct + sub_sand_pct, built in steps (null -> season -> + temp_anom -> + habitat), checks M3_onshore and M3_zone, prints the season curve (regression.season_curve).
+- Results: dAIC -77.4 vs null, test AUC 0.620. Season dAIC -60.9, temp_anom -9.4, habitat -7.1, onshore wind +0.3 (n.s.). veg_sparse_pct IRR 0.89 (p 0.03), sub_sand_pct n.s., temp_anom IRR 0.88 (p 0.002). Catch rate Sep/Oct about 1.7x average, June 0.58x.
+
+Step 6b Final model, sub_sand_pct dropped
+- In the first M3 run sub_sand_pct had no effect next to veg_sparse_pct (IRR 0.98, p = 0.68): with only 6 zones both are just 6 numbers and overlap.
+- regression.py: SPATIAL_M3 = ["veg_sparse_pct"]; final_models() adds M3_sand (M3 + sub_sand_pct) as a check.
+- final_model.py prints both zone variables per zone and their correlation; nested LR now includes "sand substrate beyond M3".
+- M3_final is now: season (4 terms) + temp_anom + veg_sparse_pct. Results of the re-run: see docs/results_evaluation.md (to be filled in).
+
+Step 7 Documentation and setup
+- docs/modules_explained.md: pipeline overview, all scripts, clean_trips.py, weather_covariates.py, coast.py function by function.
+- docs/regression_explained.md: all model sets incl. final model, season explanation, final_models(), season_curve().
+- docs/results_evaluation.md: evaluation of all runs incl. final model, answer to the problem statement, open points.
+- environment.yml: added rasterio, openpyxl, requests, pyarrow (used by the code but missing).
+
+For Yoshua - to reproduce
+1. git pull
+2. conda env update -f environment.yml   (or create a new env from it), activate it
+3. pip install -e .   (once, from the repo root)
+4. python scripts/prepare_data.py   (only if data/raw/weather/*.parquet is missing; downloads DMI data)
+5. python scripts/final_model.py   (and quick_*.py for the intermediate models)
+Results tables (results/tables/*.csv) are not in git (*.csv is ignored); all numbers are in docs/results_evaluation.md.
+
+Open questions for Yoshua
+- Should trips that did not target sea trout be included? The cleanup keeps all trips (other-species-only trips become zero-catch trips). The old load_trips.py kept only trips with sea trout among the target species.
+- 15 trips have catch rows with different coordinates; clean_trips.py uses the first row. OK?
+- Several location names have no coordinates in LOCATION_COORDS (printed by the cleanup); trips without coordinates at those places are removed.
+- 3 rows "not marked zero catch but n_caught empty" are counted as 0 sea trout by the adapter.
+
+Next steps
+- Re-run final_model.py (sand dropped) and fill in the results in docs/results_evaluation.md.
+- Sensitivity runs: DROP_FLAGGED = True, drop_time_unknown=True, other random_state for the 70/30 split.
+- Write methods/results sections of the report from docs/results_evaluation.md.
+
