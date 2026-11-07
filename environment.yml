@@ -10,5 +10,9 @@ dependencies:
   - matplotlib
   - statsmodels
   - scikit-learn
+  - rasterio
+  - openpyxl
+  - requests
+  - pyarrow
   - jupyterlab
   - nbstripout
