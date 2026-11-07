@@ -1,7 +1,7 @@
 """
-Spatial-only sea trout model. Run from src/isefjord/:   python quick_spatial.py
+Spatial-only sea trout model. Run from the repo root:   python scripts/quick_spatial.py
 
-1. build the 6 zones + vegetation + substrate (same calls as model.py)
+1. build the 6 zones + vegetation + substrate (same calls as scripts/prepare_data.py)
 2. load + clean the Fangstjournalen trips (load_trips.py)
 3. trip table: zone + zone covariates per trip (features.py)
 4. fit on ALL trips: null vs spatial vs zone, coefficients, single-variable ranking
@@ -15,16 +15,16 @@ import pandas as pd
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupShuffleSplit
 
-from split_equal_area import split_isefjord
-from cell import make_cells
-from assign_substrate import substrate_from_polygons_layered
-from assign_seagrass import seagrass_from_categorical_raster
-from load_trips import load_trips
-from features import build_trip_table
-from regression import MODELS, SPATIAL, standardize, fit_all, predict, \
+from isefjord.split_equal_area import split_isefjord
+from isefjord.cell import make_cells
+from isefjord.assign_substrate import substrate_from_polygons_layered
+from isefjord.assign_seagrass import seagrass_from_categorical_raster
+from isefjord.load_trips import load_trips
+from isefjord.features import build_trip_table
+from isefjord.regression import MODELS, SPATIAL, standardize, fit_all, predict, \
     compare_models, coef_table, rank_spatial_single, check_collinearity
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]  # scripts/ -> repo root
 RAW = ROOT / "data/raw"
 OUT = ROOT / "results/tables"
 OUT.mkdir(parents=True, exist_ok=True)

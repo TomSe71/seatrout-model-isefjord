@@ -21,7 +21,7 @@ import numpy as np
 import rasterio
 from rasterio.mask import mask as rio_mask
 
-from cell import Cell
+from isefjord.cell import Cell
 
 # Default SATLAS class codes.
 NODATA_VALUE = -32768

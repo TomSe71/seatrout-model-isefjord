@@ -34,10 +34,11 @@ of Fangstjournalen catch reports can predict good fishing weeks.
       weekly_covariates.py  weekly environmental variables
       zone_covariates.py    eelgrass and substrate per zone
       features.py           merging into one week x zone table, angler density
-      model.py              hotspot-week model
       validation.py         model evaluation
     notebooks/     exploratory notebooks (numbered, e.g. 01_explore_catches.ipynb)
-    scripts/       scripts that run the pipeline end to end
+    scripts/       scripts that run the pipeline end to end (run from the repo root)
+      prepare_data.py       build zones/cells, fetch DMI weather, plot cells
+      quick_spatial.py      spatial-only model: fit, 70/30 test, save aggregated tables
     results/       aggregated figures and tables only
     docs/          project description, meeting notes, references
 
@@ -47,8 +48,11 @@ of Fangstjournalen catch reports can predict good fishing weeks.
     cd seatrout-catch-model
     conda env create -f environment.yml
     conda activate isefjord
+    pip install -e .
     nbstripout --install
 
+`pip install -e .` installs the `isefjord` package from `src/` in editable mode, so
+scripts and notebooks can `import isefjord...` and code changes apply immediately.
 `nbstripout --install` must be run once on every computer. It removes notebook
 outputs on commit, so that data never ends up in the repository.
 

@@ -9,9 +9,9 @@ import geopandas as gpd
 
 import re
 
-from cell import Cell
-from split_equal_area import PROJECTED_CRS
-from substrate import SubstrateComposition, SubstrateType
+from isefjord.cell import Cell
+from isefjord.split_equal_area import PROJECTED_CRS
+from isefjord.substrate import SubstrateComposition, SubstrateType
 
 # Exact (case-insensitive) match against the canonical enum labels.
 _LABEL_TO_TYPE = {t.value.strip().lower(): t for t in SubstrateType}

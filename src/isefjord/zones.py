@@ -8,8 +8,8 @@ it lies within `max_dist_m` of it. Points further away are dropped.
 import geopandas as gpd
 import pandas as pd
 
-from cell import Cell
-from split_equal_area import PROJECTED_CRS
+from isefjord.cell import Cell
+from isefjord.split_equal_area import PROJECTED_CRS
 
 
 def assign_trips_to_zones(

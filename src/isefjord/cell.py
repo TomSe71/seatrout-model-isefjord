@@ -8,8 +8,8 @@ from typing import Optional
 import geopandas as gpd
 from shapely.geometry.base import BaseGeometry
 
-from split_equal_area import _area_m2, PROJECTED_CRS
-from substrate import SubstrateComposition
+from isefjord.split_equal_area import _area_m2, PROJECTED_CRS
+from isefjord.substrate import SubstrateComposition
 
 
 @dataclass

@@ -2,15 +2,14 @@ import geopandas as gpd
 from datetime import datetime, timezone
 from pathlib import Path
 
-from split_equal_area import split_isefjord
-from cell import make_cells
-from plot_cells import plot_cells, load_points
-from assign_substrate import substrate_from_polygons_layered
-from assign_seagrass import seagrass_from_categorical_raster
-from fetch_isefjord_weather import find_closest_station, fetch_all_parameters
+from isefjord.split_equal_area import split_isefjord
+from isefjord.cell import make_cells
+from isefjord.plot_cells import plot_cells, load_points
+from isefjord.assign_substrate import substrate_from_polygons_layered
+from isefjord.assign_seagrass import seagrass_from_categorical_raster
+from isefjord.fetch_isefjord_weather import find_closest_station, fetch_all_parameters
 
-CURRENT_DIR = Path(__file__).resolve().parent
-PROJECT_ROOT = CURRENT_DIR.parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]  # scripts/ -> repo root
 
 
 

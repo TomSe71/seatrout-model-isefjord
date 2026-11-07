@@ -10,9 +10,9 @@ Expected input (= output of load_trips.py / Yoshua's cleanup), one row per trip:
 """
 import pandas as pd
 
-from cell import Cell
-from zones import assign_trips_to_zones
-from zone_covariates import zone_covariate_table
+from isefjord.cell import Cell
+from isefjord.zones import assign_trips_to_zones
+from isefjord.zone_covariates import zone_covariate_table
 
 TZ = "Europe/Copenhagen"
 REQUIRED = ["start_utc", "duration_h", "lat", "lon", "n_seatrout"]

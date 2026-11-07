@@ -8,8 +8,8 @@ should only use a FEW composite spatial variables (see SPATIAL in regression.py)
 import numpy as np
 import pandas as pd
 
-from cell import Cell
-from substrate import SubstrateType
+from isefjord.cell import Cell
+from isefjord.substrate import SubstrateType
 
 
 def zone_covariate_table(cells: list[Cell]) -> pd.DataFrame:

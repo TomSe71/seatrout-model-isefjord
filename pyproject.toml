@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "isefjord"
+version = "0.1.0"
+description = "Sea trout catch / hotspot model for Isefjord (Fangstjournalen data)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+where = ["src"]

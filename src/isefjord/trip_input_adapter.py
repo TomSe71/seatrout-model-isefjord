@@ -2,8 +2,8 @@
 Adapter: output of preprocess_fangstjournalen()  ->  input of build_trip_table().
 
 Usage:
-    from preprocess_fangstjournalen import preprocess_fangstjournalen
-    from trip_input_adapter import to_trip_table_input
+    from isefjord.preprocess_fangstjournalen import preprocess_fangstjournalen
+    from isefjord.trip_input_adapter import to_trip_table_input
 
     df, info = preprocess_fangstjournalen("isefjord_10_years.xlsx")
     trips = to_trip_table_input(df)
@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 # Same parser the cleanup script used, so times are interpreted identically.
-from preprocess_fangstjournalen import _to_datetime
+from isefjord.preprocess_fangstjournalen import _to_datetime
 
 LOCAL_TZ = "Europe/Copenhagen"
 

@@ -3,7 +3,7 @@ Preprocessing of Fangstjournalen data for Isefjord.
 
 Usage (script / notebook):
 
-    from preprocess_fangstjournalen import preprocess_fangstjournalen
+    from isefjord.preprocess_fangstjournalen import preprocess_fangstjournalen
     df, info = preprocess_fangstjournalen("isefjord_10_years.xlsx")
     # -> writes isefjord_10_years_cleaned.xlsx next to the input file
     # -> df   = cleaned DataFrame (with flag_* columns) to continue working with

@@ -15,8 +15,8 @@ import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
-from cell import Cell
-from substrate import SubstrateType
+from isefjord.cell import Cell
+from isefjord.substrate import SubstrateType
 
 
 # Fixed, consistent color per substrate type so pies are comparable across cells.
